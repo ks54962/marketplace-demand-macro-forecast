@@ -107,8 +107,3 @@ This mirrors real-world forecasting environments such as:
 - FRED API
 
 ---
-
-## Author
-
-Karthik Srinivasan  
-M.S. Applied Data Science — University of Southern California
