@@ -3,7 +3,7 @@
 ## Overview
 This project evaluates whether macroeconomic indicators add incremental predictive value to short-term NYC taxi demand forecasting beyond historical demand patterns alone.
 
-Using over 100 million NYC Taxi & Limousine Commission (TLC) trip records, I construct a monthly demand dataset and integrate external macroeconomic data (e.g., CPI, unemployment, gas prices) from FRED.
+Using over 475 million NYC Taxi & Limousine Commission (TLC) trip records, I construct a monthly demand dataset and integrate external macroeconomic data (e.g., CPI, unemployment, gas prices) from FRED.
 
 The goal is to compare baseline time-series models with macro-enhanced models and assess whether external signals meaningfully improve forecasting performance.
 
