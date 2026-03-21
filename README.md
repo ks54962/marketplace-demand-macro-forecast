@@ -1,109 +1,110 @@
-# Demand Forecasting Under Macroeconomic Uncertainty
+# Forecasting NYC Taxi Demand with Macroeconomic Signals
 
-This project analyzes whether macroeconomic indicators meaningfully improve short-term demand forecasts beyond historical demand patterns.
+## Overview
+This project evaluates whether macroeconomic indicators add incremental predictive value to short-term NYC taxi demand forecasting beyond historical demand patterns alone.
 
-Using **NYC taxi trip data**, I built a forecasting pipeline that compares traditional time-series regression models with a machine learning approach (XGBoost) to evaluate how different signals—historical demand vs macroeconomic conditions—affect predictive accuracy.
+Using over 100 million NYC Taxi & Limousine Commission (TLC) trip records, I construct a monthly demand dataset and integrate external macroeconomic data (e.g., CPI, unemployment, gas prices) from FRED.
 
----
+The goal is to compare baseline time-series models with macro-enhanced models and assess whether external signals meaningfully improve forecasting performance.
 
-## Key Results
 
-- Processed and aggregated **100M+ NYC taxi trip records** using DuckDB SQL
-- Built demand forecasting models using **lag-based time series features**
-- Integrated macroeconomic indicators from the **FRED API** (inflation, unemployment, fuel prices)
-- Compared **historical regression, macro regression, and XGBoost models**
-- Machine learning improved forecasting accuracy from **7.87% → 6.72% MAPE (~15% error reduction)**
 
----
+## Data
 
-## Dataset
+### Taxi Demand Data
+- Source: NYC TLC Trip Record Data  
+- Scale: 100M+ trip records  
+- Processed using DuckDB for efficient aggregation  
+- Aggregated to monthly demand (total trips)
 
-**NYC Taxi & Limousine Commission (TLC)** trip records were used to construct the demand dataset.
+### Macroeconomic Data
+- Source: FRED (Federal Reserve Economic Data)  
+- Features include:
+  - Consumer Price Index (CPI)
+  - Unemployment Rate
+  - Gas Prices
 
-Data processing steps included:
 
-- aggregating taxi trips into **monthly demand totals**
-- filtering invalid timestamps
-- engineering lag-based time-series features
 
-Macroeconomic indicators were retrieved from the **FRED API**, including:
+## Methodology
 
-- CPI (inflation)
-- unemployment rate
-- U.S. gasoline prices
+### 1. Data Processing
+- Ingest raw TLC trip data (~100M+ rows)
+- Aggregate trips into monthly demand using DuckDB
+- Merge with macroeconomic indicators on time index
 
-These variables were aligned to the same monthly frequency as the demand data.
+### 2. Feature Engineering
+- Historical demand features:
+  - `lag_1`: previous month demand  
+  - `lag_12`: same month previous year  
+- Macroeconomic features aligned to monthly frequency
 
----
+### 3. Models
+Three models were evaluated:
 
-## Modeling Approach
+1. **Historical Baseline (Linear Regression)**
+   - Uses only lagged demand features  
 
-Three forecasting approaches were evaluated:
+2. **Macro-Enhanced Regression**
+   - Adds macroeconomic variables  
 
-**1. Historical Regression**
+3. **XGBoost (Nonlinear Model)**
+   - Captures interactions between demand and macro signals  
 
-Baseline model using only historical demand signals.
 
-Features:
-- `lag_1` (previous month demand)
-- `lag_12` (same month last year)
-
----
-
-**2. Macro Regression**
-
-Adds macroeconomic indicators to the historical demand model.
-
-Features:
-- lagged demand
-- inflation (CPI YoY)
-- unemployment
-- gas prices
-
----
-
-**3. Machine Learning Model (XGBoost)**
-
-A nonlinear gradient boosting model used to capture complex relationships between demand history and macroeconomic conditions.
-
----
 
 ## Results
 
-| Model | RMSE | MAPE |
-|------|------|------|
-| Historical Regression | 347,291 | 7.87% |
-| Macro Regression | 317,305 | 7.71% |
-| XGBoost | **290,010** | **6.72%** |
+| Model                     | MAPE  |
+|--------------------------|-------|
+| Historical Baseline      | 7.87% |
+| Macro-Enhanced Regression | 7.71% |
+| XGBoost                  | 6.72% |
 
-### Key Insight
+### Forecast Comparison Across Models
+![Model Comparison](figures/model_comparison.png)
 
-Historical demand patterns already contain strong predictive signal, but the **XGBoost model captured nonlinear interactions between demand history and macroeconomic variables**, producing the most accurate forecasts.
+### Key Findings
+- Historical demand alone provides strong predictive power  
+- Macroeconomic variables offer only modest improvements in linear models  
+- Nonlinear models (XGBoost) extract additional signal from macro features  
 
----
 
-## Business Implications
 
-Short-term demand forecasting systems may rely heavily on **observed demand behavior**, since historical patterns already embed much of the macroeconomic signal affecting consumer activity.
+## Conclusion
 
-However, **machine learning models can improve forecasting accuracy by capturing nonlinear interactions between demand history and economic conditions**, which linear regression models may miss.
+This project evaluated whether macroeconomic indicators add incremental predictive value to short-term taxi demand forecasting beyond historical demand patterns alone.
 
-This mirrors real-world forecasting environments such as:
+Across all models, lagged demand features (e.g., prior month and prior year demand) consistently explained the majority of variation in future demand, highlighting the strength of historical patterns in stable, high-frequency systems.
 
-- transportation and ride-sharing platforms
-- marketplace demand prediction
-- supply chain demand planning
+Incorporating macroeconomic variables into a linear regression framework produced only modest improvements in accuracy, suggesting that their relationship with demand is not fully captured through simple linear effects.
 
----
+However, when using a nonlinear model (XGBoost), forecast accuracy improved more meaningfully, indicating that macroeconomic conditions may contribute signal through more complex, interaction-driven relationships.
 
-## Technology Stack
+Overall, these results suggest that while historical demand remains the dominant predictor, external macroeconomic factors can provide incremental value when modeled appropriately.
 
-- Python
-- Pandas
-- DuckDB
-- Scikit-learn
-- XGBoost
-- Matplotlib
-- FRED API
 
----
+
+## Repository Structure
+
+    .
+    ├── data/                       # (Not included) Raw parquet files
+    ├── figures/
+    │   └── early_intervention.png  # Visualization used in README
+    ├── notebook/
+    │   └── analysis.ipynb          # Full analysis and modeling workflow
+    ├── README.md
+    └── requirements.txt
+
+
+
+## Tools & Technologies
+- Python (Pandas, NumPy, scikit-learn, XGBoost)
+- DuckDB (large-scale aggregation)
+- FRED API (macroeconomic data)
+
+
+
+## Notes
+- Raw TLC data is not included due to size constraints  
+- All results are reproducible from publicly available data sources  

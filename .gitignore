@@ -210,5 +210,6 @@ __marimo__/
 .env
 
 # Data
-/data
+data/*
+!data/.gitkeep
 *.parquet
